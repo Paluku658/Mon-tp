@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Panier d'achat</title>
+
+    <style>
+        /* Style général de la page */
+        body {
+            font-family: Arial, sans-serif;
+            margin: 80px;
+            background-color: rgb(37, 110, 86);
+        }
+
+        /* Titre principal */
+        h1 {
+            text-align: center;
+        }
+
+        /* Style des champs et boutons */
+        input, button {
+            padding: 8px;
+            margin: 5px;
+        }
+
+        /* Boutons */
+        button {
+            cursor: pointer;
+            background-color: #183118;
+            color: white;
+            border: none;
+        }
+
+        /* Effet quand on passe la souris */
+        button:hover {
+            background-color: #45a049;
+        }
+
+        /* Bouton supprimer en rouge */
+        .delete-btn {
+            background-color: red;
+        }
+
+        .delete-btn:hover {
+            background-color: darkred;
+        }
+
+        /* Tableau */
+        table {
+            width: 100%;
+            margin-top: 15px;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 10px;
+            text-align: center;
+        }
+
+        /* Couleur de l'entête */
+        th {
+            background-color: #f2f2f2;
+        }
+
+        /* Ligne alternée */
+        tr:nth-child(even) {
+            background-color: #fafafa;
+        }
+
+        /* Total */
+        h3 {
+            text-align: right;
+            margin-top: 20px;
+        }
+    </style>
+
+</head>
+<body>
+
+    <!-- TITRE -->
+    <h1>Mon Panier d'Achat</h1>
+
+    <!-- SECTION AJOUT PRODUIT -->
+    <h2>Ajouter un produit</h2>
+
+    <!-- Champ nom -->
+    <input type="text" id="nomProduit" placeholder="Nom du produit">
+
+    <!-- Champ prix -->
+    <input type="number" id="prixProduit" placeholder="Prix">
+
+    <!-- Champ quantité -->
+    <input type="number" id="quantiteProduit" value="1" min="1">
+
+    <!-- Bouton ajouter -->
+    <button onclick="ajouterProduit()">Ajouter</button>
+
+
+    <!-- SECTION PANIER -->
+    <h2>Liste des produits</h2>
+
+    <table border="1">
+        <thead>
+            <tr>
+                <th>Nom</th>
+                <th>Prix ($)</th>
+                <th>Quantité</th>
+                <th>Total ($)</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+
+        <!-- Corps du tableau (rempli avec JavaScript) -->
+        <tbody id="panier"></tbody>
+    </table>
+
+    <!-- Total général -->
+    <h3>Total général: <span id="totalGeneral">0</span> $</h3>
+
+
+<script>
+
+// ==========================
+// 1. TABLEAU PRINCIPAL
+// ==========================
+// Ici on stocke tous les produits
+let panier = [];
+
+
+// ==========================
+// 2. AJOUTER UN PRODUIT
+// ==========================
+function ajouterProduit() {
+
+    // Récupérer les valeurs saisies
+    let nom = document.getElementById("nomProduit").value;
+    let prix = parseFloat(document.getElementById("prixProduit").value);
+    let quantite = parseInt(document.getElementById("quantiteProduit").value);
+
+    // Vérifier si les champs sont corrects
+    if (nom === "" || isNaN(prix) || isNaN(quantite) || quantite <= 0) {
+        alert("Veuillez remplir correctement tous les champs !");
+        return; // arrêter la fonction
+    }
+
+    // Création d'un objet produit
+    let produit = {
+        nom: nom,
+        prix: prix,
+        quantite: quantite
+    };
+
+    // Ajouter le produit dans le tableau panier
+    panier.push(produit);
+
+    // Réinitialiser les champs
+    document.getElementById("nomProduit").value = "";
+    document.getElementById("prixProduit").value = "";
+    document.getElementById("quantiteProduit").value = 1;
+
+    // Mettre à jour l'affichage
+    afficherPanier();
+}
+
+
+// ==========================
+// 3. AFFICHER LE PANIER
+// ==========================
+function afficherPanier() {
+
+    // Récupérer le tableau HTML
+    let table = document.getElementById("panier");
+
+    // Vider le contenu
+    table.innerHTML = "";
+
+    // Variable pour le total général
+    let totalGeneral = 0;
+
+    // Parcourir chaque produit
+    panier.forEach((produit, index) => {
+
+        // Calcul du total pour ce produit
+        let totalProduit = produit.prix * produit.quantite;
+
+        // Ajouter au total général
+        totalGeneral += totalProduit;
+
+        // Ajouter une ligne dans le tableau
+        table.innerHTML += `
+            <tr>
+                <td>${produit.nom}</td>
+                <td>${produit.prix}</td>
+                <td>
+                    <input type="number" value="${produit.quantite}" min="1"
+                        onchange="modifierQuantite(${index}, this.value)">
+                </td>
+                <td>${totalProduit}</td>
+                <td>
+                    <button class="delete-btn" onclick="supprimerProduit(${index})">
+                        Supprimer
+                    </button>
+                </td>
+            </tr>
+        `;
+    });
+
+    // Afficher le total général
+    document.getElementById("totalGeneral").innerText = totalGeneral;
+}
+
+
+// ==========================
+// 4. MODIFIER LA QUANTITÉ
+// ==========================
+function modifierQuantite(index, nouvelleQuantite) {
+
+    let qte = parseInt(nouvelleQuantite);
+
+    // Vérification
+    if (isNaN(qte) || qte <= 0) {
+        alert("Quantité invalide !");
+        afficherPanier();
+        return;
+    }
+
+    // Modifier la quantité
+    panier[index].quantite = qte;
+
+    // Mettre à jour
+    afficherPanier();
+}
+
+
+// ==========================
+// 5. SUPPRIMER UN PRODUIT
+// ==========================
+function supprimerProduit(index) {
+
+    // Supprimer avec splice
+    panier.splice(index, 1);
+
+    // Mettre à jour l'affichage
+    afficherPanier();
+}
+
+</script>
+
+</body>
+</html>
